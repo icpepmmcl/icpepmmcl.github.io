@@ -64,6 +64,12 @@ main {
   gap: clamp(1.25rem, 3vw, 2.5rem);
 }
 
+.site-nav__icon {
+  display: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .site-nav a {
   position: relative;
   color: #fff;
@@ -455,6 +461,18 @@ main {
 }
 
 @media (max-width: 700px) {
+  .site-nav__links {
+    gap: 1.25rem;
+  }
+
+  .site-nav__label {
+    display: none;
+  }
+
+  .site-nav__icon {
+    display: block;
+  }
+
   .post-card__overlay {
     padding: 1rem;
   }
