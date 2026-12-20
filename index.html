@@ -3,19 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#570a16" />
+    <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC&family=Instrument+Serif&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" type="image/jpeg" href="./src/logo/logo_cut_mono.png" />
+    <link rel="icon" type="image/png" href="./src/logo/logo_cut_mono.png" />
     <meta
       name="description"
-      content="A visual collage celebrating ICpEP-MMCL."
+      content="Information and updates from the Institute of Computer Engineers of the Philippines at Mapúa Malayan Colleges Laguna (ICpEP-MMCL)."
     />
-    <title>ICpEP-MMCL</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ICpEP-MMCL | Mapúa Malayan Colleges Laguna" />
+    <meta
+      property="og:description"
+      content="Information and updates from the Institute of Computer Engineers of the Philippines at Mapúa Malayan Colleges Laguna (ICpEP-MMCL)."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="ICpEP-MMCL | Mapúa Malayan Colleges Laguna" />
+    <meta
+      name="twitter:description"
+      content="Information and updates from the Institute of Computer Engineers of the Philippines at Mapúa Malayan Colleges Laguna (ICpEP-MMCL)."
+    />
+    <title>ICpEP-MMCL | Mapúa Malayan Colleges Laguna</title>
   </head>
   <body>
     <header class="site-header">
@@ -40,12 +52,11 @@
       </nav>
     </header>
     <main>
-      <section class="gallery" aria-label="Photo collage">
-        <div class="collage" id="collage" aria-hidden="true"></div>
+      <section class="hero">
         <iframe
-          class="gradient-overlay"
-          src="https://backgrounds.supply/gradient-lab/embed#s=eyJtIjoiaGFsZnRvbmUiLCJjIjpbIiNmZjc0MDAiLCIjMGYwMTAxIiwiIzQ2MDAwMiIsIiNhMzAwMDUiLCIjNDYwMjAyIiwiI2NlY2NkMyIsIiMwMDAwMDAiLCIjMDAwMDAwIl0sIm8iOltbMC4wNjYsMC4wNzddLFswLjAwMSwtMC4xNThdLFstMC4wNjIsLTAuMDY4XSxbLTAuMDQ0LDAuMDc2XSxbLTAuMDAyLDAuMTk0XSxbMC4wMTEsLTAuMDFdLFswLDBdLFswLDBdXSwibiI6NSwiYiI6MSwiayI6MSwicyI6MSwiZyI6MC4yNSwicCI6eyJ1X2RvdERlbnNpdHkiOjgwLCJ1X2RvdFNjYWxlIjowLjQsInVfem9vbSI6MS40LCJ1X3NwZWVkIjowLjExLCJ1X3dhcnAiOjAuMTksInVfaW52ZXJ0IjowfSwidiI6MiwicGwiOnsicyI6Im9rbGFiIn0sImZ4Ijp7InRtIjoiYWNlcyIsImV4IjowLjIsImd0IjoiZmlsbSIsImdhIjp0cnVlLCJ2ZyI6MSwiZ3IiOjAuNDgsImdjIjowLjk2LCJncyI6MS43NSwidnMiOjAuMiwidmYiOjAuNjcsImR0Ijp0cnVlLCJkbCI6OCwiZGMiOjF9fQ"
-          title="Decorative red gradient overlay"
+          class="hero-gradient"
+          src="https://backgrounds.supply/gradient-lab/embed#s=eyJtIjoiaGFsZnRvbmUiLCJjIjpbIiNmZjkxMDAiLCIjMDAwMDAwIiwiIzFkMDAwMCIsIiM1NjAyMDIiLCIjOTAwMDAwIiwiI2IxMDAwMCIsIiM3OTAwMDAiLCIjMDAwMDAwIl0sIm8iOltbMC4wNjksMC4wNzhdLFswLjAwMiwtMC4xNThdLFstMC4wNjQsLTAuMDY5XSxbLTAuMDQ2LDAuMDc2XSxbLTAuMDAyLDAuMTk0XSxbMC4wMTIsLTAuMDFdLFswLDBdLFswLDBdXSwibiI6NiwiYiI6MS4wMiwiayI6MS4wMiwicyI6MS4wMiwiZyI6MC4yNSwicCI6eyJ1X2RvdERlbnNpdHkiOjgwLCJ1X2RvdFNjYWxlIjowLjQsInVfem9vbSI6MS40LCJ1X3NwZWVkIjowLjE4LCJ1X3dhcnAiOjAuMjA1LCJ1X2ludmVydCI6MH0sInYiOjIsInBsIjp7InMiOiJva2xhYiIsInQiOlswLDAuMjYsMC4zOTgsMC42ODMsMC43OTMsMV19LCJmeCI6eyJncyI6MS41LCJnciI6MC43NSwiZ3QiOiJmaWxtIiwidmciOjEsInZzIjowLjE0LCJ2ZiI6MC43MiwiZHQiOnRydWUsImRsIjo4LCJkcCI6dHJ1ZSwiZGMiOjJ9fQ"
+          title="Decorative gradient background"
           aria-hidden="true"
           tabindex="-1"
           allow="fullscreen"
@@ -59,24 +70,18 @@
           </div>
         </div>
       </section>
-      <!--
-      <div class="site-content">
-        <section class="feed-section" aria-label="Recent Facebook posts from ICpEP-MMCL">
-          <p class="post-status" id="post-status" role="status">
-            Loading Facebook posts…
-          </p>
-          <div
-            class="post-grid"
-            id="post-grid"
-            aria-label="Recent posts from the ICpEP-MMCL Facebook page"
-          ></div>
-        </section>
-        <footer class="site-footer">
-          <img src="./src/logo/logo_mono.png" alt="" />
-          <p>ICpEP-MMCL</p>
-        </footer>
-      </div>
-      -->
+      <section class="gallery-section" aria-label="Photo gallery">
+        <div class="collage" id="collage" aria-hidden="true"></div>
+      </section>
+      <footer class="site-footer">
+        <div class="site-footer__identity">
+          <div>
+            <p class="site-footer__copyright">&copy; 2026 | Institute of Computer Engineers of the Philippines - Mapúa
+              Malayan Colleges Laguna</p>
+          </div>
+        </div>
+        <a class="site-footer__ledger" href="/ledger">Ledger</a>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

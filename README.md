@@ -6,13 +6,11 @@ A full-screen, responsive photo collage for ICpEP-MMCL, built with TypeScript an
 
 Add your photos to `src/assets/gallery/` (create the folder if needed). The gallery automatically discovers images in that folder when Vite builds or serves the site. Supported formats are `.avif`, `.gif`, `.jpeg`, `.jpg`, `.png`, and `.webp`.
 
-On each page load, the gallery shuffles the available photos into six edge-to-edge marquee rows inside a slightly tilted, overscanned field. Rows move continuously in alternating directions and at different speeds, behind centered organization text. Images repeat as needed to fill the screen; with more than twenty-four images, a random selection is shown. Marquee motion respects reduced-motion preferences.
+On each page load, the gallery shuffles the available photos into six edge-to-edge marquee rows inside a slightly tilted, overscanned field. The full-height gallery section follows the hero; its rows move continuously in alternating directions and at different speeds. Images repeat as needed, and with more than twenty-four images a random selection is shown. Marquee motion respects reduced-motion preferences.
 
-The fixed top navigation places the home logo on the left and social links on the right. The collage remains fixed as the page background while content scrolls over it with a gradual fade. Below the hero, a gapless, responsive gallery displays recent posts from the ICpEP-MMCL Facebook page. A scheduled GitHub Actions workflow fetches posts every six hours and publishes them with the site.
+The fixed top navigation places the home logo on the left and social links on the right. The hero is followed by a full-height photo gallery section with a black overlay and a gradual fade at its top edge. A scheduled GitHub Actions workflow fetches Facebook posts every six hours and publishes them with the site.
 
-To enable the Facebook feed, add the `FACEBOOK_PAGE_ACCESS_TOKEN` Actions secret and the `FACEBOOK_PAGE_ID` and `FACEBOOK_GRAPH_API_VERSION` Actions variables in the repository settings. The token must have permission to read the Page's published posts. The workflow keeps the token server-side and publishes only post captions, links, and image URLs. Never put the access token in the frontend or commit it to the repository.
-
-Adjust the gradient overlay's opacity by changing `--gradient-overlay-opacity` in `src/style.css` (from `0` for transparent to `1` for fully opaque).
+The publishing workflow continues to generate Facebook post data, but posts are not displayed on the current page.
 
 ### Converting local photos
 
