@@ -173,15 +173,26 @@ body {
     rgb(0 0 0 / 65%);
 }
 
+/* ------------------------------------------------------------------
+   Footer
+   Desktop: two rows
+     row 1 left   = "Officer tools" + "Sign-in required"
+     row 1 middle = a line that stretches to fill the gap
+     row 1 right  = tool links
+     row 2        = copyright, centered, below
+   Mobile: stacked, tools first, then links, then copyright
+------------------------------------------------------------------- */
+
 .site-footer {
   position: relative;
   z-index: 1;
-  display: flex;
-  min-height: 4.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(1.5rem, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1rem clamp(1.25rem, 5vw, 4rem);
+  column-gap: 1.5rem;
+  row-gap: 2.5rem;
+  min-height: 4.5rem;
+  padding: 1.25rem clamp(1.25rem, 5vw, 4rem);
   background: var(--content-background);
   color: rgb(255 255 255 / 62%);
 }
@@ -199,31 +210,75 @@ body {
   );
 }
 
-.site-footer__identity {
+.site-footer__tools {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
 }
 
-.site-footer__identity img {
-  display: block;
-  width: 2rem;
-  height: 2rem;
-  object-fit: contain;
-  opacity: 0.8;
+.site-footer__divider {
+  color: rgb(255 255 255 / 40%);
+  font-family: "Bona Nova SC", serif;
+  font-size: 0.8rem;
+}
+
+.site-footer__heading {
+  margin: 0;
+  color: #fff;
+  font-family: "Bona Nova SC", serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-footer__note {
+  margin: 0;
+  color: rgb(255 255 255 / 62%);
+  font-family: "Instrument Serif", serif;
+  font-size: 0.95rem;
+  line-height: 1.2;
 }
 
 .site-footer__copyright {
+  grid-column: 1 / -1;
+  grid-row: 2;
   margin: 0;
   color: rgb(255 255 255 / 82%);
   font-family: "Bona Nova SC", serif;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
+  text-align: center;
 }
 
-.site-footer__ledger {
+.site-footer__rule {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  height: 1px;
+  background: rgb(255 255 255 / 25%);
+}
+
+.site-footer__links {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.site-footer__links ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__links a {
   position: relative;
-  flex: 0 0 auto;
   color: #fff;
   font-family: "Bona Nova SC", serif;
   font-size: 0.8rem;
@@ -233,7 +288,7 @@ body {
   transition: color 160ms ease;
 }
 
-.site-footer__ledger::after {
+.site-footer__links a::after {
   position: absolute;
   right: 0;
   bottom: -0.35em;
@@ -246,17 +301,17 @@ body {
   transition: transform 220ms ease;
 }
 
-.site-footer__ledger:hover,
-.site-footer__ledger:focus-visible {
+.site-footer__links a:hover,
+.site-footer__links a:focus-visible {
   color: #d4af37;
 }
 
-.site-footer__ledger:hover::after,
-.site-footer__ledger:focus-visible::after {
+.site-footer__links a:hover::after,
+.site-footer__links a:focus-visible::after {
   transform: scaleX(1);
 }
 
-.site-footer__ledger:focus-visible {
+.site-footer__links a:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 5px;
 }
@@ -361,19 +416,38 @@ body {
 
 @media (max-width: 700px) {
   .site-footer {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 0.9rem;
     padding-bottom: 1.5rem;
-  }
-
-  .site-footer__identity {
-    flex-direction: column;
     text-align: center;
   }
 
-  .site-footer__ledger {
-    order: -1;
+  /* Stack order: officer tools, tool links, then copyright */
+  .site-footer__tools {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+  }
+
+  .site-footer__links {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .site-footer__links ul {
+    justify-content: center;
+  }
+
+  .site-footer__rule {
+    display: none;
+  }
+
+  .site-footer__copyright {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 0.75rem;
   }
 
   .site-nav__links {
@@ -411,8 +485,8 @@ body {
 
   .site-nav a,
   .site-nav a::after,
-  .site-footer__ledger,
-  .site-footer__ledger::after {
+  .site-footer__links a,
+  .site-footer__links a::after {
     transition: none;
   }
 }

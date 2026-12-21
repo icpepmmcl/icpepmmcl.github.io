@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC&family=Instrument+Serif&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" type="image/png" href="./src/logo/logo_cut_mono.png" />
+    <link rel="icon" type="image/png" href="/src/logo/logo_cut_mono.png" />
     <meta
       name="description"
       content="Information and updates from the Institute of Computer Engineers of the Philippines at Mapúa Malayan Colleges Laguna (ICpEP-MMCL)."
@@ -29,12 +29,13 @@
       content="Information and updates from the Institute of Computer Engineers of the Philippines at Mapúa Malayan Colleges Laguna (ICpEP-MMCL)."
     />
     <title>ICpEP-MMCL | Mapúa Malayan Colleges Laguna</title>
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <header class="site-header">
       <nav class="site-nav" aria-label="Main navigation">
         <a class="site-nav__home" href="/" aria-label="Home">
-          <img src="./src/logo/logo_mono.png" alt="" />
+          <img src="/src/logo/logo_mono.png" alt="" />
         </a>
         <div class="site-nav__links">
           <a href="https://github.com/icpepmmcl" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
@@ -76,15 +77,28 @@
         <div class="collage" id="collage" aria-hidden="true"></div>
       </section>
       <footer class="site-footer">
-        <div class="site-footer__identity">
-          <div>
-            <p class="site-footer__copyright">&copy; 2026 | Institute of Computer Engineers of the Philippines - Mapúa
-              Malayan Colleges Laguna</p>
-          </div>
+        <div class="site-footer__tools">
+          <p class="site-footer__heading" id="officer-tools-heading">Officer tools</p>
+          <span class="site-footer__divider" aria-hidden="true">|</span>
+          <p class="site-footer__note">Sign-in required</p>
         </div>
-        <a class="site-footer__ledger" href="/ledger">Ledger</a>
+
+        <span class="site-footer__rule" aria-hidden="true"></span>
+
+        <nav class="site-footer__links" aria-labelledby="officer-tools-heading">
+          <ul>
+            <li><a href="/ledger/">Ledger</a></li>
+            <!-- Add the next tool here once its repo is live, for example: -->
+            <!-- <li><a href="/certificates/">Certificates</a></li> -->
+          </ul>
+        </nav>
+
+        <p class="site-footer__copyright">
+          &copy; 2026 | Institute of Computer Engineers of the Philippines - Mapúa
+          Malayan Colleges Laguna
+        </p>
       </footer>
     </main>
-    <script type="module" src="/src/main.ts"></script>
+
   </body>
 </html>
