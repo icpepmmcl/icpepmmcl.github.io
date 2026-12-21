@@ -7,6 +7,68 @@ if (!collageElement) {
 }
 
 const collage = collageElement;
+let collageIsVisible = true;
+
+const updateCollagePlayback = () => {
+  collage.classList.toggle(
+    "collage--paused",
+    !collageIsVisible || document.hidden,
+  );
+};
+
+document.addEventListener("visibilitychange", updateCollagePlayback);
+
+if ("IntersectionObserver" in window) {
+  const animationObserver = new IntersectionObserver(
+    ([entry]) => {
+      collageIsVisible = entry.isIntersecting;
+      updateCollagePlayback();
+    },
+    { rootMargin: "100px 0px" },
+  );
+  animationObserver.observe(collage);
+
+  const hero = document.querySelector<HTMLElement>(".hero");
+  const heroGradient = hero?.querySelector<HTMLIFrameElement>(".hero-gradient");
+
+  if (hero && heroGradient) {
+    const gradientUrl = heroGradient.src;
+    let heroIsVisible = true;
+    let gradientIsActive = true;
+
+    heroGradient.addEventListener("load", () => {
+      if (gradientIsActive && heroGradient.src === gradientUrl) {
+        heroGradient.style.visibility = "";
+      }
+    });
+
+    const updateGradient = () => {
+      const shouldBeActive = heroIsVisible && !document.hidden;
+      if (shouldBeActive === gradientIsActive) {
+        return;
+      }
+
+      gradientIsActive = shouldBeActive;
+      if (shouldBeActive) {
+        heroGradient.src = gradientUrl;
+      } else {
+        heroGradient.style.visibility = "hidden";
+        heroGradient.src = "about:blank";
+      }
+    };
+
+    const gradientObserver = new IntersectionObserver(
+      ([entry]) => {
+        heroIsVisible = entry.isIntersecting;
+        updateGradient();
+      },
+      { rootMargin: "200px 0px" },
+    );
+
+    gradientObserver.observe(hero);
+    document.addEventListener("visibilitychange", updateGradient);
+  }
+}
 
 const galleryImages = Object.values(
   import.meta.glob<string>(
@@ -54,8 +116,9 @@ rowLayouts.forEach((layout, rowIndex) => {
       const image = document.createElement("img");
       image.src = imageUrl;
       image.alt = "";
-      image.loading = "eager";
+      image.loading = "lazy";
       image.decoding = "async";
+      image.fetchPriority = "low";
       tile.append(image);
     } else {
       tile.classList.add("tile--empty");

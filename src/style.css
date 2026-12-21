@@ -288,6 +288,11 @@ body {
   will-change: transform;
 }
 
+.collage--paused .marquee-track {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
 .marquee-row:nth-child(even) .marquee-track {
   animation-direction: reverse;
 }
@@ -401,6 +406,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
+    will-change: auto;
   }
 
   .site-nav a,
