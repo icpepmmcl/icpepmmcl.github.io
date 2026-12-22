@@ -1,6 +1,17 @@
 # ICpEP-MMCL
 
-A full-screen, responsive photo collage for ICpEP-MMCL, built with TypeScript and Vite.
+A modular, full-screen organization website for ICpEP-MMCL, built with TypeScript and Vite.
+
+## Architecture
+
+The source follows the same separation-of-concerns pattern used by the ICpEP-MMCL Ledger:
+
+- `src/main.ts` initializes the app and loading lifecycle.
+- `src/icpep-app.ts` coordinates page composition and module lifecycle.
+- `src/loading.ts` owns the first-visit loader, reduced-motion behavior, and page reveal.
+- `src/shared-ui.ts` contains shared URLs and reusable UI templates.
+- `src/site-header.ts`, `src/hero.ts`, `src/gallery.ts`, and `src/site-footer.ts` own their respective page features.
+- `src/styles.css` contains the shared visual system and responsive styles.
 
 ## Gallery images
 
@@ -34,4 +45,8 @@ npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`.
+Run `npm test` for the modular gallery utility tests and `npm run build` for TypeScript checking and a production build.
+
+## Deploy to GitHub Pages
+
+The repository deploys with the GitHub Actions workflow in `.github/workflows/deploy.yaml`. Vite uses the root base path for the `icpepmmcl.github.io` organization site.
