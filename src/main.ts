@@ -4,57 +4,47 @@ import "./style.css";
    LOADING SCREEN
 -------------------------------------------------------------- */
 
-const loadingScreen = document.querySelector<HTMLElement>(
-  "#loading-screen"
-);
+const loadingScreen = document.querySelector<HTMLElement>("#loading-screen");
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+const isRefresh = performance
+  .getEntriesByType("navigation")
+  .some((e) => (e as PerformanceNavigationTiming).type === "reload");
+
+const firstVisit =
+  !isRefresh && sessionStorage.getItem("icpep-mmcl-loaded") === null;
+
+// On refresh, show the logo right away, without waiting for the page to load
+if (loadingScreen && !firstVisit) {
+  loadingScreen.querySelector("img")?.style.setProperty("transition", "none");
+  document.body.classList.add("site-loaded");
+}
+
 const startSite = async () => {
-  const hasLoaded = sessionStorage.getItem("icpep-mmcl-loaded");
+  sessionStorage.setItem("icpep-mmcl-loaded", "true");
 
   const prefersReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
-  // No loading element or reduced motion → skip straight to content.
   if (!loadingScreen || prefersReducedMotion) {
     loadingScreen?.remove();
     document.body.classList.add("site-animate");
-    sessionStorage.setItem("icpep-mmcl-loaded", "true");
     return;
   }
 
-  if (!hasLoaded) {
-    // ---------- FIRST VISIT ----------
-    // 1. Logo fades from 0% → 100% over 2s (driven by CSS once
-    //    .site-loaded is added).
-    document.body.classList.add("site-loaded");
+  document.body.classList.add("site-loaded");
+  await wait(firstVisit ? 2000 : 150);
 
-    await wait(2000);
+  const fadeMs = firstVisit ? 700 : 250;
+  loadingScreen.style.transitionDuration = `${fadeMs}ms`;
+  loadingScreen.classList.add("loaded");
+  await wait(fadeMs);
 
-    // 2. Fade the black loading screen out.
-    loadingScreen.classList.add("loaded");
-    await wait(700);
-
-    // 3. Remove the loader, then run the staggered content reveal.
-    loadingScreen.remove();
-    document.body.classList.add("site-animate");
-
-    sessionStorage.setItem("icpep-mmcl-loaded", "true");
-  } else {
-    // ---------- RELOAD / RETURNING VISIT ----------
-    // Show a consistent loading screen (black bg + logo) briefly,
-    // then fade out and reveal content.
-    document.body.classList.add("site-loaded");
-    loadingScreen.classList.add("loaded");
-
-    await wait(500);
-
-    loadingScreen.remove();
-    document.body.classList.add("site-animate");
-  }
+  loadingScreen.remove();
+  document.body.classList.add("site-animate");
 };
 
 if (document.readyState === "complete") {

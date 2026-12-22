@@ -550,7 +550,7 @@ body.site-animate .site-header {
 body.site-animate .hero-copy {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition-delay: 180ms;
+  transition-delay: 250ms;
 }
 
 /* 3. Gallery */
