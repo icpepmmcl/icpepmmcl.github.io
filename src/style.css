@@ -2,13 +2,13 @@
   color-scheme: dark;
   --content-background: #000;
   --marquee-angle: -15deg;
+
   font-family: "Arial", sans-serif;
-  background: #570a16;
+  background: #000;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: var(--content-background);
 }
 
 * {
@@ -20,7 +20,8 @@ body {
   width: 100%;
   min-width: 320px;
   margin: 0;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+  overflow: hidden;
 }
 
 html {
@@ -30,10 +31,21 @@ html {
 body {
   min-height: 100vh;
   min-height: 100svh;
-  overflow-x: hidden;
-  overscroll-behavior-y: none;
   background: #000;
+  display: flex;
+  flex-direction: column;
 }
+
+main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* --------------------------------------------------------------
+   HEADER / NAVIGATION
+-------------------------------------------------------------- */
 
 .site-header {
   position: fixed;
@@ -42,7 +54,11 @@ body {
   display: flex;
   justify-content: flex-start;
   padding: clamp(2.5rem, 4vw, 3.5rem) clamp(1rem, 5vw, 4rem);
-  background: linear-gradient(180deg, rgb(0 0 0 / 42%), transparent);
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 42%),
+    transparent
+  );
 }
 
 .site-nav {
@@ -59,7 +75,7 @@ body {
 }
 
 .site-nav__icon {
-  display: none;
+  display: block;
   width: 1.5rem;
   height: 1.5rem;
 }
@@ -114,12 +130,16 @@ body {
   outline-offset: 5px;
 }
 
+/* --------------------------------------------------------------
+   HERO
+-------------------------------------------------------------- */
+
 .hero {
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   background: #000;
 }
@@ -144,8 +164,16 @@ body {
   height: clamp(6rem, 16vh, 12rem);
   pointer-events: none;
   content: "";
-  background: linear-gradient(180deg, transparent 0, #000 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 100%
+  );
 }
+
+/* --------------------------------------------------------------
+   GALLERY
+-------------------------------------------------------------- */
 
 .gallery-section {
   position: relative;
@@ -173,15 +201,9 @@ body {
     rgb(0 0 0 / 65%);
 }
 
-/* ------------------------------------------------------------------
-   Footer
-   Desktop: two rows
-     row 1        = copyright, centered, on top
-     row 2 left   = "Officer tools" + "Sign-in required"
-     row 2 middle = a line that stretches to fill the gap
-     row 2 right  = tool links
-   Mobile: stacked, tools first, then links, then copyright
-------------------------------------------------------------------- */
+/* --------------------------------------------------------------
+   FOOTER
+-------------------------------------------------------------- */
 
 .site-footer {
   position: relative;
@@ -316,6 +338,39 @@ body {
   outline-offset: 5px;
 }
 
+/* Plain peso icon sitting right after the footer rule (no card) */
+.site-footer__ledger-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.site-footer__ledger-icon {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.site-footer__ledger-link:hover,
+.site-footer__ledger-link:focus-visible {
+  color: #d4af37;
+}
+
+.site-footer__ledger-link:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 5px;
+}
+
+/* --------------------------------------------------------------
+   COLLAGE / MARQUEE
+-------------------------------------------------------------- */
+
 .collage {
   position: absolute;
   z-index: 0;
@@ -381,6 +436,10 @@ body {
   }
 }
 
+/* --------------------------------------------------------------
+   HERO COPY
+-------------------------------------------------------------- */
+
 .hero-copy {
   position: absolute;
   z-index: 3;
@@ -414,6 +473,106 @@ body {
   line-height: 1.05;
 }
 
+/* --------------------------------------------------------------
+   LOADING SCREEN
+-------------------------------------------------------------- */
+
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #000;
+
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+
+  transition:
+    opacity 700ms ease,
+    visibility 700ms ease;
+}
+
+/* First visit: logo fades in from 0% -> 100% on top of the black screen */
+.loader-logo {
+  width: clamp(3.5rem, 10vw, 5rem);
+  height: clamp(3.5rem, 10vw, 5rem);
+  object-fit: contain;
+
+  opacity: 0;
+  filter: grayscale(100%) brightness(0.3);
+
+  transition:
+    opacity 2000ms ease,
+    filter 2000ms ease;
+}
+
+body.site-loaded .loader-logo {
+  opacity: 1;
+  filter: grayscale(0%) brightness(1);
+}
+
+#loading-screen.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------
+   STAGGERED CONTENT ANIMATIONS
+-------------------------------------------------------------- */
+
+/* Initial state */
+
+.site-header,
+.hero-copy,
+.gallery-section,
+.site-footer {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+
+  transition:
+    opacity 850ms ease,
+    transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Navigation */
+
+body.site-animate .site-header {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 0ms;
+}
+
+/* 2. Hero text */
+
+body.site-animate .hero-copy {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 180ms;
+}
+
+/* 3. Gallery */
+
+body.site-animate .gallery-section {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 340ms;
+}
+
+/* 4. Footer */
+
+body.site-animate .site-footer {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 500ms;
+}
+
+/* --------------------------------------------------------------
+   RESPONSIVE DESIGN
+-------------------------------------------------------------- */
+
 @media (max-width: 700px) {
   .site-footer {
     grid-template-columns: minmax(0, 1fr);
@@ -423,21 +582,37 @@ body {
     text-align: center;
   }
 
-  /* Stack order: officer tools, tool links, then copyright */
   .site-footer__tools {
     grid-column: 1;
     grid-row: 1;
     justify-content: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .site-footer__divider {
+    color: rgb(255 255 255 / 30%);
   }
 
   .site-footer__links {
     grid-column: 1;
     grid-row: 2;
     justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .site-footer__links ul {
-    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .site-footer__rule {
@@ -454,10 +629,6 @@ body {
     gap: 1.25rem;
   }
 
-  .site-nav__label {
-    display: none;
-  }
-
   .site-nav__icon {
     display: block;
   }
@@ -471,16 +642,30 @@ body {
   }
 }
 
+/* --------------------------------------------------------------
+   REDUCED MOTION
+-------------------------------------------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
     will-change: auto;
+  }
+
+  #loading-screen,
+  .loader-logo,
+  .site-header,
+  .hero-copy,
+  .gallery-section,
+  .site-footer {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+    animation: none !important;
   }
 
   .site-nav a,

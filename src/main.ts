@@ -1,74 +1,170 @@
 import "./style.css";
 
-const collageElement = document.querySelector<HTMLDivElement>("#collage");
+/* --------------------------------------------------------------
+   LOADING SCREEN
+-------------------------------------------------------------- */
 
-if (!collageElement) {
-  throw new Error("The collage container is missing.");
-}
+const loadingScreen = document.querySelector<HTMLElement>(
+  "#loading-screen"
+);
 
-const collage = collageElement;
-let collageIsVisible = true;
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-const updateCollagePlayback = () => {
-  collage.classList.toggle(
-    "collage--paused",
-    !collageIsVisible || document.hidden,
-  );
+const startSite = async () => {
+  const hasLoaded = sessionStorage.getItem("icpep-mmcl-loaded");
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  // No loading element or reduced motion → skip straight to content.
+  if (!loadingScreen || prefersReducedMotion) {
+    loadingScreen?.remove();
+    document.body.classList.add("site-animate");
+    sessionStorage.setItem("icpep-mmcl-loaded", "true");
+    return;
+  }
+
+  if (!hasLoaded) {
+    // ---------- FIRST VISIT ----------
+    // 1. Logo fades from 0% → 100% over 2s (driven by CSS once
+    //    .site-loaded is added).
+    document.body.classList.add("site-loaded");
+
+    await wait(2000);
+
+    // 2. Fade the black loading screen out.
+    loadingScreen.classList.add("loaded");
+    await wait(700);
+
+    // 3. Remove the loader, then run the staggered content reveal.
+    loadingScreen.remove();
+    document.body.classList.add("site-animate");
+
+    sessionStorage.setItem("icpep-mmcl-loaded", "true");
+  } else {
+    // ---------- RELOAD / RETURNING VISIT ----------
+    // Show a consistent loading screen (black bg + logo) briefly,
+    // then fade out and reveal content.
+    document.body.classList.add("site-loaded");
+    loadingScreen.classList.add("loaded");
+
+    await wait(500);
+
+    loadingScreen.remove();
+    document.body.classList.add("site-animate");
+  }
 };
 
-document.addEventListener("visibilitychange", updateCollagePlayback);
+if (document.readyState === "complete") {
+  startSite();
+} else {
+  window.addEventListener("load", startSite, { once: true });
+}
 
-if ("IntersectionObserver" in window) {
-  const animationObserver = new IntersectionObserver(
-    ([entry]) => {
-      collageIsVisible = entry.isIntersecting;
-      updateCollagePlayback();
-    },
-    { rootMargin: "100px 0px" },
+/* --------------------------------------------------------------
+   COLLAGE PLAYBACK CONTROL
+-------------------------------------------------------------- */
+
+const collageElement = document.querySelector<HTMLDivElement>(
+  "#collage"
+);
+
+// The gallery section is commented out in the HTML right now,
+// so bail out gracefully instead of throwing.
+if (collageElement) {
+  const collage = collageElement;
+  let collageIsVisible = true;
+
+  const updateCollagePlayback = () => {
+    collage.classList.toggle(
+      "collage--paused",
+      !collageIsVisible || document.hidden
+    );
+  };
+
+  document.addEventListener(
+    "visibilitychange",
+    updateCollagePlayback
   );
-  animationObserver.observe(collage);
 
-  const hero = document.querySelector<HTMLElement>(".hero");
-  const heroGradient = hero?.querySelector<HTMLIFrameElement>(".hero-gradient");
+  if ("IntersectionObserver" in window) {
+    const animationObserver = new IntersectionObserver(
+      ([entry]) => {
+        collageIsVisible = entry.isIntersecting;
+        updateCollagePlayback();
+      },
+      { rootMargin: "100px 0px" }
+    );
 
-  if (hero && heroGradient) {
-    const gradientUrl = heroGradient.src;
-    let heroIsVisible = true;
-    let gradientIsActive = true;
+    animationObserver.observe(collage);
+  }
+}
 
-    heroGradient.addEventListener("load", () => {
-      if (gradientIsActive && heroGradient.src === gradientUrl) {
-        heroGradient.style.visibility = "";
-      }
-    });
+/* --------------------------------------------------------------
+   HERO GRADIENT PLAYBACK CONTROL
+-------------------------------------------------------------- */
 
-    const updateGradient = () => {
-      const shouldBeActive = heroIsVisible && !document.hidden;
-      if (shouldBeActive === gradientIsActive) {
-        return;
-      }
+const hero = document.querySelector<HTMLElement>(".hero");
 
-      gradientIsActive = shouldBeActive;
-      if (shouldBeActive) {
-        heroGradient.src = gradientUrl;
-      } else {
-        heroGradient.style.visibility = "hidden";
-        heroGradient.src = "about:blank";
-      }
-    };
+const heroGradient = hero?.querySelector<HTMLIFrameElement>(
+  ".hero-gradient"
+);
 
+if (hero && heroGradient) {
+  const gradientUrl = heroGradient.src;
+
+  let heroIsVisible = true;
+  let gradientIsActive = true;
+
+  heroGradient.addEventListener("load", () => {
+    if (
+      gradientIsActive &&
+      heroGradient.src === gradientUrl
+    ) {
+      heroGradient.style.visibility = "";
+    }
+  });
+
+  const updateGradient = () => {
+    const shouldBeActive = heroIsVisible && !document.hidden;
+
+    if (shouldBeActive === gradientIsActive) {
+      return;
+    }
+
+    gradientIsActive = shouldBeActive;
+
+    if (shouldBeActive) {
+      heroGradient.src = gradientUrl;
+    } else {
+      heroGradient.style.visibility = "hidden";
+      heroGradient.src = "about:blank";
+    }
+  };
+
+  if ("IntersectionObserver" in window) {
     const gradientObserver = new IntersectionObserver(
       ([entry]) => {
         heroIsVisible = entry.isIntersecting;
         updateGradient();
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "200px 0px" }
     );
 
     gradientObserver.observe(hero);
-    document.addEventListener("visibilitychange", updateGradient);
   }
+
+  document.addEventListener(
+    "visibilitychange",
+    updateGradient
+  );
 }
+
+/* --------------------------------------------------------------
+   GALLERY IMAGE COLLECTION
+-------------------------------------------------------------- */
 
 const galleryImages = Object.values(
   import.meta.glob<string>(
@@ -76,10 +172,14 @@ const galleryImages = Object.values(
     {
       eager: true,
       import: "default",
-      query: "?url",
-    },
-  ),
+      query: "?url"
+    }
+  )
 );
+
+/* --------------------------------------------------------------
+   COLLAGE ROW LAYOUTS
+-------------------------------------------------------------- */
 
 const rowLayouts = [
   [3, 3, 2, 4],
@@ -87,55 +187,90 @@ const rowLayouts = [
   [4, 2, 3, 3],
   [3, 2, 4, 3],
   [4, 3, 2, 3],
-  [2, 3, 4, 3],
+  [2, 3, 4, 3]
 ];
+
 const shuffledImages = shuffle([...galleryImages]);
 
-rowLayouts.forEach((layout, rowIndex) => {
-  const row = document.createElement("div");
-  row.className = "marquee-row";
+/* --------------------------------------------------------------
+   GENERATE COLLAGE
+-------------------------------------------------------------- */
 
-  const track = document.createElement("div");
-  track.className = "marquee-track";
-  track.style.setProperty("--marquee-duration", `${32 + rowIndex * 5}s`);
+if (collageElement) {
+  rowLayouts.forEach((layout, rowIndex) => {
+    const row = document.createElement("div");
+    row.className = "marquee-row";
 
-  const group = document.createElement("div");
-  group.className = "marquee-group";
+    const track = document.createElement("div");
+    track.className = "marquee-track";
 
-  layout.forEach((span, tileIndex) => {
-    const tile = document.createElement("div");
-    tile.className = "tile";
-    tile.style.setProperty("--tile-span", String(span));
+    track.style.setProperty(
+      "--marquee-duration",
+      `${32 + rowIndex * 5}s`
+    );
 
-    const imageIndex = rowIndex * layout.length + tileIndex;
-    const imageUrl = shuffledImages.length
-      ? shuffledImages[imageIndex % shuffledImages.length]
-      : undefined;
+    const group = document.createElement("div");
+    group.className = "marquee-group";
 
-    if (imageUrl) {
-      const image = document.createElement("img");
-      image.src = imageUrl;
-      image.alt = "";
-      image.loading = "lazy";
-      image.decoding = "async";
-      image.fetchPriority = "low";
-      tile.append(image);
-    } else {
-      tile.classList.add("tile--empty");
-    }
+    layout.forEach((span, tileIndex) => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
 
-    group.append(tile);
+      tile.style.setProperty(
+        "--tile-span",
+        String(span)
+      );
+
+      const imageIndex =
+        rowIndex * layout.length + tileIndex;
+
+      const imageUrl = shuffledImages.length
+        ? shuffledImages[
+            imageIndex % shuffledImages.length
+          ]
+        : undefined;
+
+      if (imageUrl) {
+        const image = document.createElement("img");
+
+        image.src = imageUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.fetchPriority = "low";
+
+        tile.append(image);
+      } else {
+        tile.classList.add("tile--empty");
+      }
+
+      group.append(tile);
+    });
+
+    track.append(group, group.cloneNode(true));
+    row.append(track);
+    collageElement.append(row);
   });
+}
 
-  track.append(group, group.cloneNode(true));
-  row.append(track);
-  collage.append(row);
-});
+/* --------------------------------------------------------------
+   IMAGE SHUFFLE
+-------------------------------------------------------------- */
 
 function shuffle<T>(items: T[]): T[] {
-  for (let index = items.length - 1; index > 0; index -= 1) {
-    const randomIndex = Math.floor(Math.random() * (index + 1));
-    [items[index], items[randomIndex]] = [items[randomIndex], items[index]];
+  for (
+    let index = items.length - 1;
+    index > 0;
+    index -= 1
+  ) {
+    const randomIndex = Math.floor(
+      Math.random() * (index + 1)
+    );
+
+    [items[index], items[randomIndex]] = [
+      items[randomIndex],
+      items[index]
+    ];
   }
 
   return items;
