@@ -7,7 +7,7 @@ and links with students and other visitors.
 ## Main features
 
 - Organization introduction and social links.
-- Moving photo collage with reduced-motion support.
+- Static photo collage behind the organization's purpose statements.
 - Facebook post cards that read from a configured Supabase feed.
 - A link to Ledger and a GitHub Pages deployment workflow.
 
@@ -62,7 +62,7 @@ GitHub Pages. It can also be started manually.
 ## Folder guide
 
 - `src/` — app components and styles.
-- `src/assets/gallery/` — images used by the moving collage.
+- `src/assets/gallery/` — images used by the collage.
 - `src/assets/raw_gallery/` — ignored local originals for conversion.
 - `scripts/` — photo converter and legacy Facebook fetch script.
 - `test/` — gallery utility tests.
@@ -98,7 +98,7 @@ Edit `src/gallery.ts` to change the purpose statements and
 - The Facebook feed needs its external backend and Vite settings. Check the
   browser console if the feed is unavailable.
 - Facebook may block an embedded post or its image.
-- The hero uses an external gradient embed and has a local background.
+- The hero uses an external gradient embed and a black loading background.
 - The legacy fetch script writes `public/posts.json`; the current feed does not
   read that file.
 - GitHub Pages is configured for the root of the organization site.

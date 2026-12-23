@@ -1,11 +1,16 @@
-import { GALLERY_ROW_LAYOUTS, shuffle } from "./gallery-utils";
+import { GALLERY_ROW_LAYOUTS, getCollageSize, shuffle } from "./gallery-utils";
 
 export class Gallery {
-  private galleryObserver: IntersectionObserver | null = null;
-  private isVisible = true;
-  private readonly handleVisibilityChange = (): void => {
-    this.updatePlayback();
+  private resizeObserver: ResizeObserver | null = null;
+  private readonly handleResize = (): void => {
+    if (!this.section || !this.collage) return;
+    const { width, height } = this.section.getBoundingClientRect();
+    this.collage.style.setProperty(
+      "--collage-size",
+      `${getCollageSize(width, height)}px`,
+    );
   };
+  private section: HTMLElement | null = null;
   private collage: HTMLElement | null = null;
 
   constructor(private readonly root: HTMLElement) {}
@@ -36,10 +41,10 @@ export class Gallery {
       </section>
     `;
 
+    const section = this.root.querySelector<HTMLElement>(".gallery-section");
     const collage = this.root.querySelector<HTMLDivElement>("#collage");
-    if (!collage) {
-      return;
-    }
+    if (!section || !collage) throw new Error("The gallery elements are missing.");
+    this.section = section;
     this.collage = collage;
 
     const tileCount = GALLERY_ROW_LAYOUTS.reduce(
@@ -47,26 +52,20 @@ export class Gallery {
       0,
     );
     const shuffledImages = shuffle(galleryImages).slice(0, tileCount);
-    GALLERY_ROW_LAYOUTS.forEach((layout, rowIndex) => {
+    let imageIndex = 0;
+    GALLERY_ROW_LAYOUTS.forEach((layout) => {
       const row = document.createElement("div");
-      row.className = "marquee-row";
+      row.className = "collage-row";
 
-      const track = document.createElement("div");
-      track.className = "marquee-track";
-      track.style.setProperty("--marquee-duration", `${32 + rowIndex * 5}s`);
-
-      const group = document.createElement("div");
-      group.className = "marquee-group";
-
-      layout.forEach((span, tileIndex) => {
+      layout.forEach((span) => {
         const tile = document.createElement("div");
         tile.className = "tile";
         tile.style.setProperty("--tile-span", String(span));
 
-        const imageIndex = rowIndex * layout.length + tileIndex;
         const imageUrl = shuffledImages.length
           ? shuffledImages[imageIndex % shuffledImages.length]
           : undefined;
+        imageIndex += 1;
 
         if (imageUrl) {
           const image = document.createElement("img");
@@ -79,43 +78,23 @@ export class Gallery {
         } else {
           tile.classList.add("tile--empty");
         }
-        group.append(tile);
+        row.append(tile);
       });
 
-      track.append(group, group.cloneNode(true));
-      row.append(track);
       collage.append(row);
     });
 
-    this.bindPlayback(collage);
-  }
-
-  private bindPlayback(collage: HTMLElement): void {
-    document.addEventListener("visibilitychange", this.handleVisibilityChange);
-    if ("IntersectionObserver" in window) {
-      this.galleryObserver = new IntersectionObserver(
-        ([entry]) => {
-          this.isVisible = entry.isIntersecting;
-          this.updatePlayback();
-        },
-        { rootMargin: "100px 0px" },
-      );
-      this.galleryObserver.observe(collage);
+    this.handleResize();
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(this.handleResize);
+      this.resizeObserver.observe(section);
+    } else {
+      window.addEventListener("resize", this.handleResize);
     }
   }
 
-  private updatePlayback(): void {
-    this.collage?.classList.toggle(
-      "collage--paused",
-      !this.isVisible || document.hidden,
-    );
-  }
-
   destroy(): void {
-    this.galleryObserver?.disconnect();
-    document.removeEventListener(
-      "visibilitychange",
-      this.handleVisibilityChange,
-    );
+    this.resizeObserver?.disconnect();
+    window.removeEventListener("resize", this.handleResize);
   }
 }

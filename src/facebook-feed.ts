@@ -91,6 +91,10 @@ export class FacebookFeed {
     const addEmbed = (): void => {
       const iframe = document.createElement("iframe");
       const embedUrl = new URL("https://www.facebook.com/plugins/post.php");
+      card.classList.add("facebook-card--embed-loading");
+      iframe.addEventListener("load", () => {
+        card.classList.remove("facebook-card--embed-loading");
+      }, { once: true });
       embedUrl.searchParams.set("href", post.url);
       embedUrl.searchParams.set("show_text", "false");
       iframe.src = embedUrl.toString();
