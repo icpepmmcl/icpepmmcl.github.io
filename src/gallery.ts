@@ -3,6 +3,10 @@ import { GALLERY_ROW_LAYOUTS, shuffle } from "./gallery-utils";
 export class Gallery {
   private galleryObserver: IntersectionObserver | null = null;
   private isVisible = true;
+  private readonly handleVisibilityChange = (): void => {
+    this.updatePlayback();
+  };
+  private collage: HTMLElement | null = null;
 
   constructor(private readonly root: HTMLElement) {}
 
@@ -19,8 +23,16 @@ export class Gallery {
     );
 
     this.root.innerHTML = `
-      <section class="gallery-section" aria-label="Photo gallery">
+      <section class="gallery-section" aria-labelledby="gallery-heading">
         <div class="collage" id="collage" aria-hidden="true"></div>
+        <div class="gallery-content">
+          <h2 id="gallery-heading">Our purpose</h2>
+          <ul class="gallery-purpose">
+            <li>To involve members in activities that will enrich their academic experience in MMCL.</li>
+            <li>To provide members and other stakeholders information on latest advances in Computer Technology.</li>
+            <li>To inculcate a sense of excellence and virtue in its members.</li>
+          </ul>
+        </div>
       </section>
     `;
 
@@ -28,8 +40,13 @@ export class Gallery {
     if (!collage) {
       return;
     }
+    this.collage = collage;
 
-    const shuffledImages = shuffle(galleryImages);
+    const tileCount = GALLERY_ROW_LAYOUTS.reduce(
+      (count, layout) => count + layout.length,
+      0,
+    );
+    const shuffledImages = shuffle(galleryImages).slice(0, tileCount);
     GALLERY_ROW_LAYOUTS.forEach((layout, rowIndex) => {
       const row = document.createElement("div");
       row.className = "marquee-row";
@@ -74,19 +91,12 @@ export class Gallery {
   }
 
   private bindPlayback(collage: HTMLElement): void {
-    const updatePlayback = (): void => {
-      collage.classList.toggle(
-        "collage--paused",
-        !this.isVisible || document.hidden,
-      );
-    };
-
-    document.addEventListener("visibilitychange", updatePlayback);
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
     if ("IntersectionObserver" in window) {
       this.galleryObserver = new IntersectionObserver(
         ([entry]) => {
           this.isVisible = entry.isIntersecting;
-          updatePlayback();
+          this.updatePlayback();
         },
         { rootMargin: "100px 0px" },
       );
@@ -94,7 +104,18 @@ export class Gallery {
     }
   }
 
+  private updatePlayback(): void {
+    this.collage?.classList.toggle(
+      "collage--paused",
+      !this.isVisible || document.hidden,
+    );
+  }
+
   destroy(): void {
     this.galleryObserver?.disconnect();
+    document.removeEventListener(
+      "visibilitychange",
+      this.handleVisibilityChange,
+    );
   }
 }

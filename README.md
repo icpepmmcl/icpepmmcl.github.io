@@ -1,52 +1,104 @@
 # ICpEP-MMCL
 
-A modular, full-screen organization website for ICpEP-MMCL, built with TypeScript and Vite.
+A website for the Institute of Computer Engineers of the Philippines at
+Mapúa Malayan Colleges Laguna. It shares the organization's purpose, photos,
+and links with students and other visitors.
 
-## Architecture
+## Main features
 
-The source follows the same separation-of-concerns pattern used by the ICpEP-MMCL Ledger:
+- Organization introduction and social links.
+- Moving photo collage with reduced-motion support.
+- Facebook post cards that read from a configured Supabase feed.
+- A link to Ledger and a GitHub Pages deployment workflow.
 
-- `src/main.ts` initializes the app and loading lifecycle.
-- `src/icpep-app.ts` coordinates page composition and module lifecycle.
-- `src/loading.ts` owns the first-visit loader, reduced-motion behavior, and page reveal.
-- `src/shared-ui.ts` contains shared URLs and reusable UI templates.
-- `src/site-header.ts`, `src/hero.ts`, `src/gallery.ts`, and `src/site-footer.ts` own their respective page features.
-- `src/styles.css` contains the shared visual system and responsive styles.
+## Run locally
 
-## Gallery images
+1. Install Node.js 22.12.0 or later.
+2. Open a terminal in the project folder and install dependencies:
 
-Add your photos to `src/assets/gallery/` (create the folder if needed). The gallery automatically discovers images in that folder when Vite builds or serves the site. Supported formats are `.avif`, `.gif`, `.jpeg`, `.jpg`, `.png`, and `.webp`.
+   ```sh
+   npm ci
+   ```
 
-On each page load, the gallery shuffles the available photos into six edge-to-edge marquee rows inside a slightly tilted, overscanned field. The full-height gallery section follows the hero; its rows move continuously in alternating directions and at different speeds. Images repeat as needed, and with more than twenty-four images a random selection is shown. Marquee motion respects reduced-motion preferences.
+3. Start the development server:
 
-The fixed top navigation places the home logo on the left and social links on the right. The hero is followed by a full-height photo gallery section with a black overlay and a gradual fade at its top edge. A scheduled GitHub Actions workflow fetches Facebook posts every six hours and publishes them with the site.
+   ```sh
+   npm run dev
+   ```
 
-The publishing workflow continues to generate Facebook post data, but posts are not displayed on the current page.
+4. Open the local address printed in the terminal.
 
-### Converting local photos
+The site runs without feed settings, but Facebook posts will be unavailable.
 
-Put original `.png`, `.jpg`, `.jpeg` photos or camera RAW files in `src/assets/raw_gallery/`. This folder is local-only and ignored by Git (except its `.gitkeep` placeholder); the script does not modify or delete originals. Conversion is non-recursive and writes WebP files directly to `src/assets/gallery/`. PNG transparency is preserved in the generated WebP.
+## Setup
 
-The script uses Pillow for `.png`, `.jpg`, and `.jpeg` images and rawpy/LibRaw for `.3fr`, `.ari`, `.arw`, `.bay`, `.cap`, `.cr2`, `.cr3`, `.crw`, `.dcs`, `.dcr`, `.dng`, `.drf`, `.eip`, `.erf`, `.fff`, `.gpr`, `.iiq`, `.k25`, `.kdc`, `.mdc`, `.mef`, `.mos`, `.mrw`, `.nef`, `.nrw`, `.obm`, `.orf`, `.pef`, `.ptx`, `.pxn`, `.raf`, `.raw`, `.rwl`, `.rw2`, `.rwz`, `.sr2`, `.srf`, `.srw`, and `.x3f` camera RAW files. Files that cannot be decoded are reported as failures.
+- **Facebook feed:** Set `VITE_SUPABASE_URL` and
+  `VITE_SUPABASE_PUBLISHABLE_KEY` in an untracked `.env.local` file.
+  The feed requires a compatible Supabase backend. The backend is not in this
+  repository.
+- **GitHub Pages:** Enable Pages and allow GitHub Actions to deploy. Set
+  `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as repository
+  Actions variables to enable the feed in the built site.
+- **Photo conversion:** Python and the packages in
+  `requirements-gallery.txt` are needed only when converting photos.
+- **Optional legacy fetch script:** `FACEBOOK_PAGE_ID`,
+  `FACEBOOK_PAGE_ACCESS_TOKEN`, and `FACEBOOK_GRAPH_API_VERSION` are needed
+  to run `npm run fetch:facebook`. This script is separate from the feed.
 
-Install the conversion dependencies and run the converter from the repository root:
+The Vite variables are public browser values. Never put secret or service-role
+keys in them, in source files, or in Git.
+
+## How it works
+
+Vite starts the TypeScript app. The app renders the header, hero, collage,
+Facebook section, and footer. Gallery images are included in the build. The
+browser reads post data from Supabase and links cards to Facebook posts.
+
+**Planned:** The external feed backend must be configured and deployed before
+the post cards can show live data. It is not deployed by this repository.
+GitHub Actions tests and builds the site on pushes to `main` and deploys it to
+GitHub Pages. It can also be started manually.
+
+## Folder guide
+
+- `src/` — app components and styles.
+- `src/assets/gallery/` — images used by the moving collage.
+- `src/assets/raw_gallery/` — ignored local originals for conversion.
+- `scripts/` — photo converter and legacy Facebook fetch script.
+- `test/` — gallery utility tests.
+- `public/` — files copied into the built site.
+- `.github/workflows/deploy.yaml` — GitHub Pages workflow.
+
+## Common tasks
+
+Run the tests and production build:
+
+```sh
+npm test
+npm run build
+```
+
+Add supported images directly to `src/assets/gallery/`: AVIF, GIF, JPEG, JPG,
+PNG, or WebP. The gallery discovers them when Vite runs or builds.
+
+To convert local PNG, JPEG, or camera RAW photos to WebP, place them in
+`src/assets/raw_gallery/`, then run:
 
 ```sh
 python -m pip install -r requirements-gallery.txt
 python scripts/convert_gallery.py
 ```
 
-Up-to-date outputs are skipped; a newer source refreshes its WebP. If source files share a name, the script adds an extension-based suffix to avoid output collisions. Commit the generated WebPs in `src/assets/gallery/` so they are included in GitHub Pages builds; do not commit the raw originals.
+Commit the resulting WebP files in `src/assets/gallery/`, not the originals.
+Edit `src/gallery.ts` to change the purpose statements and
+`src/styles.css` to change the site's appearance.
 
-## Run locally
+## Known limits and common problems
 
-```sh
-npm install
-npm run dev
-```
-
-Run `npm test` for the modular gallery utility tests and `npm run build` for TypeScript checking and a production build.
-
-## Deploy to GitHub Pages
-
-The repository deploys with the GitHub Actions workflow in `.github/workflows/deploy.yaml`. Vite uses the root base path for the `icpepmmcl.github.io` organization site.
+- The Facebook feed needs its external backend and Vite settings. Check the
+  browser console if the feed is unavailable.
+- Facebook may block an embedded post or its image.
+- The hero uses an external gradient embed and has a local background.
+- The legacy fetch script writes `public/posts.json`; the current feed does not
+  read that file.
+- GitHub Pages is configured for the root of the organization site.

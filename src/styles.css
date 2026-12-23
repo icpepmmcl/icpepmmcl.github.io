@@ -21,7 +21,7 @@ body {
   min-width: 320px;
   margin: 0;
   overscroll-behavior: none;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 html {
@@ -34,6 +34,7 @@ body {
   background: #000;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
 
 #app {
@@ -52,8 +53,14 @@ main {
 
 #hero {
   display: flex;
-  flex: 1;
-  min-height: 0;
+  flex: 0 0 100vh;
+  flex: 0 0 100svh;
+  min-height: 100svh;
+}
+
+#gallery {
+  display: block;
+  flex: 0 0 auto;
 }
 
 #site-footer {
@@ -158,7 +165,10 @@ main {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #000;
+  background:
+    radial-gradient(circle at 72% 18%, rgb(0 0 0 / 85%) 0 8%, transparent 34%),
+    radial-gradient(circle at 18% 82%, rgb(156 0 0 / 72%) 0, transparent 38%),
+    linear-gradient(135deg, #050b2b 0%, #150000 52%, #000 100%);
 }
 
 .hero-gradient {
@@ -196,8 +206,11 @@ main {
   position: relative;
   isolation: isolate;
   z-index: 1;
+  display: grid;
+  place-items: center;
   min-height: 100vh;
   min-height: 100svh;
+  padding: clamp(8rem, 14vh, 10rem) clamp(1.5rem, 6vw, 5rem);
   overflow: hidden;
   background: #000;
 }
@@ -212,10 +225,199 @@ main {
     linear-gradient(
       180deg,
       #000 0,
-      rgb(0 0 0 / 68%) 18rem,
-      rgb(0 0 0 / 62%) 100%
+      rgb(0 0 0 / 78%) 18rem,
+      rgb(0 0 0 / 72%) 100%
     ),
-    rgb(0 0 0 / 65%);
+    rgb(0 0 0 / 28%);
+}
+
+.gallery-section::after {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: clamp(8rem, 24vh, 16rem);
+  background: linear-gradient(transparent, #000);
+  pointer-events: none;
+  content: "";
+}
+
+.gallery-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 72rem);
+  color: #fff;
+}
+
+.gallery-content h2 {
+  margin: 0;
+  font-family: "Bona Nova SC", serif;
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.gallery-purpose {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-purpose li {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.35;
+}
+
+.facebook-section {
+  padding: clamp(6rem, 10vw, 9rem) clamp(1.5rem, 6vw, 5rem);
+  background: #000;
+  color: #fff;
+}
+
+.facebook-collage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: clamp(4rem, 8vw, 7rem);
+  grid-auto-flow: dense;
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  width: min(100%, 72rem);
+  margin: 0 auto;
+}
+
+.facebook-card {
+  position: relative;
+  grid-column: span 5;
+  grid-row: span 3;
+  overflow: hidden;
+  background: #171717;
+  color: #fff;
+  text-decoration: none;
+}
+
+.facebook-card:nth-child(4n + 1) {
+  grid-column: span 7;
+  grid-row: span 5;
+}
+
+.facebook-card:nth-child(4n + 3) {
+  grid-row: span 4;
+}
+
+.facebook-card:nth-child(4n + 4) {
+  grid-column: span 7;
+  grid-row: span 2;
+}
+
+.facebook-card img,
+.facebook-card iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+.facebook-card iframe {
+  pointer-events: none;
+}
+
+.facebook-card img {
+  transition: transform 400ms ease;
+}
+
+.facebook-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: linear-gradient(transparent 15%, rgb(0 0 0 / 85%));
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.facebook-card__caption {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.facebook-card__arrow {
+  display: grid;
+  flex: 0 0 3rem;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  color: #8c1c18;
+  font-size: 1.5rem;
+}
+
+.facebook-card:hover .facebook-card__overlay,
+.facebook-card:focus-visible .facebook-card__overlay {
+  opacity: 1;
+}
+
+.facebook-card:hover img,
+.facebook-card:focus-visible img {
+  transform: scale(1.04);
+}
+
+.facebook-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.facebook-feed__status {
+  display: block;
+  color: rgb(255 255 255 / 70%);
+  line-height: 1.5;
+}
+
+.facebook-feed__more {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: -4rem;
+  padding: clamp(7rem, 11vw, 10rem) 0 0;
+  background: linear-gradient(180deg, transparent 0, #000 65%);
+  pointer-events: none;
+}
+
+.facebook-feed__more a {
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  background: #8c1c18;
+  color: #fff;
+  pointer-events: auto;
+  text-decoration: none;
+  transition: background 160ms ease;
+}
+
+.facebook-feed__more a:hover,
+.facebook-feed__more a:focus-visible {
+  background: #a62520;
+}
+
+.facebook-feed__more a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (hover: none) {
+  .facebook-card__overlay {
+    opacity: 1;
+  }
 }
 
 /* --------------------------------------------------------------
@@ -444,7 +646,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.6;
+  opacity: 0.48;
 }
 
 @keyframes marquee {
@@ -591,6 +793,27 @@ body.site-animate .site-footer {
 -------------------------------------------------------------- */
 
 @media (max-width: 700px) {
+  .gallery-purpose {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .facebook-collage {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .facebook-card,
+  .facebook-card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .facebook-card:nth-child(even) {
+    aspect-ratio: 16 / 9;
+  }
+
   .site-footer {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -671,6 +894,11 @@ body.site-animate .site-footer {
   .marquee-track {
     animation: none;
     will-change: auto;
+  }
+
+  .facebook-card img,
+  .facebook-card__overlay {
+    transition: none;
   }
 
   #loading-screen,

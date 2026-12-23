@@ -5,9 +5,9 @@ export class SiteFooter {
     this.root.innerHTML = `
       <footer class="site-footer">
         <div class="site-footer__tools">
-          <p class="site-footer__heading" id="officer-tools-heading">Officer tools</p>
+          <p class="site-footer__heading" id="officer-tools-heading">SERVICES</p>
           <span class="site-footer__divider" aria-hidden="true">|</span>
-          <p class="site-footer__note">Sign-in required</p>
+          <p class="site-footer__note">Built by students, for students.</p>
         </div>
         <span class="site-footer__rule" aria-hidden="true"></span>
         <nav class="site-footer__links" aria-labelledby="officer-tools-heading">

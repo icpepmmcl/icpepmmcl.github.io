@@ -1,9 +1,12 @@
 import { Hero } from "./hero";
+import { Gallery } from "./gallery";
+import { FacebookFeed } from "./facebook-feed";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
 export class IcpepApp {
   private hero: Hero | null = null;
+  private gallery: Gallery | null = null;
 
   constructor(private readonly root: HTMLDivElement) {}
 
@@ -16,6 +19,8 @@ export class IcpepApp {
       <header id="site-header"></header>
       <main>
         <div id="hero"></div>
+        <div id="gallery"></div>
+        <div id="facebook-feed"></div>
         <div id="site-footer"></div>
       </main>
     `;
@@ -23,6 +28,9 @@ export class IcpepApp {
     new SiteHeader(this.requireElement("#site-header")).render();
     this.hero = new Hero(this.requireElement("#hero"));
     this.hero.render();
+    this.gallery = new Gallery(this.requireElement("#gallery"));
+    this.gallery.render();
+    void new FacebookFeed(this.requireElement("#facebook-feed")).render();
     new SiteFooter(this.requireElement("#site-footer")).render();
   }
 
@@ -36,5 +44,6 @@ export class IcpepApp {
 
   destroy(): void {
     this.hero?.destroy();
+    this.gallery?.destroy();
   }
 }
