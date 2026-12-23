@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "src" / "assets" / "raw_gallery"
 DEFAULT_OUTPUT = ROOT / "src" / "assets" / "gallery"
+MAX_IMAGE_SIZE = (1600, 1600)
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG"}
 RAW_EXTENSIONS = {
     ".3fr",
@@ -94,6 +95,7 @@ def convert_image(source: Path, destination: Path) -> None:
         image = ImageOps.exif_transpose(image)
         has_alpha = image.mode in {"RGBA", "LA"} or "transparency" in image.info
         image = image.convert("RGBA" if has_alpha else "RGB")
+        image.thumbnail(MAX_IMAGE_SIZE, Image.Resampling.LANCZOS)
         image.save(destination, format="WEBP", quality=85, method=6)
 
 
@@ -107,7 +109,9 @@ def convert_raw(source: Path, destination: Path) -> None:
             output_bps=8,
             output_color=rawpy.ColorSpace.sRGB,
         )
-    Image.fromarray(pixels).save(destination, format="WEBP", quality=85, method=6)
+    image = Image.fromarray(pixels)
+    image.thumbnail(MAX_IMAGE_SIZE, Image.Resampling.LANCZOS)
+    image.save(destination, format="WEBP", quality=85, method=6)
 
 
 def parse_args() -> argparse.Namespace:

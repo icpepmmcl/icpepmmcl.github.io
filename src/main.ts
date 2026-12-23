@@ -12,8 +12,4 @@ async function initApp(): Promise<void> {
   await new IcpepApp(appRoot).start();
 }
 
-if (document.readyState === "complete") {
-  void startSite(initApp);
-} else {
-  window.addEventListener("load", () => void startSite(initApp), { once: true });
-}
+void startSite(initApp);

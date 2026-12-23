@@ -1,24 +1,26 @@
-import { GRADIENT_URL } from "./shared-ui";
+import gradientUrl from "./assets/gradient.webm";
 
 export class Hero {
   private gradientObserver: IntersectionObserver | null = null;
+  private readonly listeners = new AbortController();
+  private gradient: HTMLVideoElement | null = null;
   private heroIsVisible = true;
-  private gradientIsActive = true;
 
   constructor(private readonly root: HTMLElement) {}
 
   render(): void {
     this.root.innerHTML = `
       <section class="hero">
-        <iframe
+        <video
           class="hero-gradient"
-          src="${GRADIENT_URL}"
-          title="Decorative gradient background"
+          src="${gradientUrl}"
           aria-hidden="true"
           tabindex="-1"
-          loading="lazy"
-          allow="fullscreen"
-        ></iframe>
+          muted
+          loop
+          playsinline
+          preload="auto"
+        ></video>
         <div class="hero-copy">
           <div class="hero-copy__content">
             <p class="hero-copy__institute">
@@ -35,32 +37,29 @@ export class Hero {
 
   private bindGradientPlayback(): void {
     const hero = this.root.querySelector<HTMLElement>(".hero");
-    const gradient = hero?.querySelector<HTMLIFrameElement>(".hero-gradient");
+    const gradient = hero?.querySelector<HTMLVideoElement>(".hero-gradient");
     if (!hero || !gradient) {
-      return;
+      throw new Error("The hero gradient video is missing.");
     }
 
-    const gradientUrl = gradient.src;
+    this.gradient = gradient;
+    gradient.muted = true;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateGradient = (): void => {
-      const shouldBeActive = this.heroIsVisible && !document.hidden;
-      if (shouldBeActive === this.gradientIsActive) {
+      if (!this.heroIsVisible || document.hidden || reducedMotion.matches) {
+        gradient.pause();
         return;
       }
 
-      this.gradientIsActive = shouldBeActive;
-      if (shouldBeActive) {
-        gradient.src = gradientUrl;
-      } else {
-        gradient.style.visibility = "hidden";
-        gradient.src = "about:blank";
-      }
+      void gradient.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        console.error("Unable to play the hero gradient:", error);
+      });
     };
 
-    gradient.addEventListener("load", () => {
-      if (this.gradientIsActive && gradient.src === gradientUrl) {
-        gradient.style.visibility = "";
-      }
-    });
+    gradient.addEventListener("error", () => {
+      console.error("Unable to load the hero gradient video:", gradient.error);
+    }, { signal: this.listeners.signal });
 
     if ("IntersectionObserver" in window) {
       this.gradientObserver = new IntersectionObserver(
@@ -73,10 +72,14 @@ export class Hero {
       this.gradientObserver.observe(hero);
     }
 
-    document.addEventListener("visibilitychange", updateGradient);
+    document.addEventListener("visibilitychange", updateGradient, { signal: this.listeners.signal });
+    reducedMotion.addEventListener("change", updateGradient, { signal: this.listeners.signal });
+    updateGradient();
   }
 
   destroy(): void {
     this.gradientObserver?.disconnect();
+    this.listeners.abort();
+    this.gradient?.pause();
   }
 }

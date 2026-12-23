@@ -27,9 +27,11 @@ function isFacebookPost(value: unknown): value is FacebookPost {
 }
 
 export class FacebookFeed {
+  private observer: IntersectionObserver | null = null;
+
   constructor(private readonly root: HTMLElement) {}
 
-  async render(): Promise<void> {
+  render(): void {
     this.root.innerHTML = `
       <section class="facebook-section" aria-label="Recent Facebook posts">
         <div class="facebook-collage" aria-live="polite">
@@ -46,6 +48,25 @@ export class FacebookFeed {
     const collage = this.root.querySelector<HTMLElement>(".facebook-collage");
     if (!collage) throw new Error("The Facebook collage container is missing.");
 
+    if ("IntersectionObserver" in window) {
+      this.observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.observer?.disconnect();
+        this.observer = null;
+        void this.loadPosts(collage);
+      }, { rootMargin: "600px 0px" });
+      this.observer.observe(collage);
+    } else {
+      void this.loadPosts(collage);
+    }
+  }
+
+  destroy(): void {
+    this.observer?.disconnect();
+    this.observer = null;
+  }
+
+  private async loadPosts(collage: HTMLElement): Promise<void> {
     try {
       const baseUrl = import.meta.env.VITE_SUPABASE_URL;
       const publicKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;

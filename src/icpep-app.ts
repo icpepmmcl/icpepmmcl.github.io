@@ -7,6 +7,7 @@ import { SiteHeader } from "./site-header";
 export class IcpepApp {
   private hero: Hero | null = null;
   private gallery: Gallery | null = null;
+  private facebookFeed: FacebookFeed | null = null;
 
   constructor(private readonly root: HTMLDivElement) {}
 
@@ -30,7 +31,8 @@ export class IcpepApp {
     this.hero.render();
     this.gallery = new Gallery(this.requireElement("#gallery"));
     this.gallery.render();
-    void new FacebookFeed(this.requireElement("#facebook-feed")).render();
+    this.facebookFeed = new FacebookFeed(this.requireElement("#facebook-feed"));
+    this.facebookFeed.render();
     new SiteFooter(this.requireElement("#site-footer")).render();
   }
 
@@ -45,5 +47,6 @@ export class IcpepApp {
   destroy(): void {
     this.hero?.destroy();
     this.gallery?.destroy();
+    this.facebookFeed?.destroy();
   }
 }

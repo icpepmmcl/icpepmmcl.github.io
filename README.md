@@ -53,6 +53,8 @@ keys in them, in source files, or in Git.
 Vite starts the TypeScript app. The app renders the header, hero, collage,
 Facebook section, and footer. Gallery images are included in the build. The
 browser reads post data from Supabase and links cards to Facebook posts.
+The feed loads as visitors approach it. Social link previews use
+`public/logo.jpg`; update it if the organization's logo changes.
 
 **Planned:** The external feed backend must be configured and deployed before
 the post cards can show live data. It is not deployed by this repository.
@@ -90,6 +92,8 @@ python scripts/convert_gallery.py
 ```
 
 Commit the resulting WebP files in `src/assets/gallery/`, not the originals.
+The converter limits images to 1600 pixels on their longest side for the
+collage; it does not enlarge smaller images.
 Edit `src/gallery.ts` to change the purpose statements and
 `src/styles.css` to change the site's appearance.
 
@@ -98,7 +102,7 @@ Edit `src/gallery.ts` to change the purpose statements and
 - The Facebook feed needs its external backend and Vite settings. Check the
   browser console if the feed is unavailable.
 - Facebook may block an embedded post or its image.
-- The hero uses an external gradient embed and a black loading background.
+- The hero uses a WebM gradient video and a black loading background.
 - The legacy fetch script writes `public/posts.json`; the current feed does not
   read that file.
 - GitHub Pages is configured for the root of the organization site.
