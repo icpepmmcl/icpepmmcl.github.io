@@ -37,7 +37,7 @@ export class FacebookFeed {
         </div>
         <div class="facebook-feed__more">
           <a href="${FACEBOOK_URL}" target="_blank" rel="noopener noreferrer">
-            Find out more <span aria-hidden="true">&nearr;</span>
+            Find out more on our Facebook page
           </a>
         </div>
       </section>
@@ -68,6 +68,7 @@ export class FacebookFeed {
         collage.classList.add("facebook-feed__status");
         return;
       }
+      collage.classList.add("facebook-collage--has-posts");
       posts.forEach((post) => collage.append(this.createCard(post)));
     } catch (error) {
       console.error("Unable to load Facebook posts:", error);

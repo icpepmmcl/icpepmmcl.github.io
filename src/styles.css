@@ -336,9 +336,14 @@ main {
   justify-content: space-between;
   gap: 1rem;
   padding: clamp(1.25rem, 3vw, 2rem);
-  background: linear-gradient(transparent 15%, rgb(0 0 0 / 85%));
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 12%),
+    rgb(0 0 0 / 45%) 48%,
+    rgb(0 0 0 / 95%)
+  );
   opacity: 0;
-  transition: opacity 250ms ease;
+  transition: opacity 400ms ease;
 }
 
 .facebook-card__caption {
@@ -372,6 +377,7 @@ main {
 }
 
 .facebook-card:focus-visible {
+  z-index: 2;
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
@@ -386,10 +392,17 @@ main {
   position: relative;
   display: flex;
   justify-content: center;
-  margin-top: -4rem;
-  padding: clamp(7rem, 11vw, 10rem) 0 0;
-  background: linear-gradient(180deg, transparent 0, #000 65%);
+  padding-top: 3rem;
   pointer-events: none;
+}
+
+.facebook-collage--has-posts + .facebook-feed__more {
+  z-index: 1;
+  align-items: center;
+  min-height: clamp(12rem, 24vw, 20rem);
+  margin-top: calc(-1 * clamp(12rem, 24vw, 20rem));
+  padding: 0;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 80%) 60%, #000);
 }
 
 .facebook-feed__more a {
