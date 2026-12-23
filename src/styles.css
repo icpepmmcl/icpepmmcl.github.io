@@ -36,11 +36,28 @@ body {
   flex-direction: column;
 }
 
+#app {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 main {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+}
+
+#hero {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+#site-footer {
+  flex: 0 0 auto;
 }
 
 /* --------------------------------------------------------------
