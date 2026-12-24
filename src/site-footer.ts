@@ -13,6 +13,7 @@ export class SiteFooter {
         <nav class="site-footer__links" aria-labelledby="officer-tools-heading">
           <ul>
             <li>
+              <a href="/privacy/" class="site-footer__ledger-link" aria-label="Privacy">Privacy Policy</a>
               <a href="/ledger/" class="site-footer__ledger-link" aria-label="Ledger">Ledger</a>
             </li>
           </ul>
