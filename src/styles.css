@@ -2,6 +2,7 @@
   color-scheme: dark;
   --content-background: #000;
   --collage-angle: -15deg;
+  --color-scrollbar: #d4af37;
 
   font-family: "Instrument Serif", serif;
   background: #000;
@@ -63,6 +64,79 @@ main {
 
 #site-footer {
   flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------
+   SCROLLBARS
+-------------------------------------------------------------- */
+
+/* Smaller scrolling areas */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--color-scrollbar);
+    background-clip: padding-box;
+  }
+}
+
+/* Firefox only: in Chromium these properties would override the rules above. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+}
+
+/* Page scrollbar */
+.page-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page-scrollbar {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    right: 2px;
+    bottom: 0;
+    display: block;
+    width: 8px;
+    pointer-events: none;
+  }
+
+  .page-scrollbar[hidden] {
+    display: none;
+  }
+
+  .page-scrollbar__thumb {
+    border-radius: 999px;
+    background: var(--color-scrollbar);
+    pointer-events: auto;
+    touch-action: none;
+  }
 }
 
 /* --------------------------------------------------------------
