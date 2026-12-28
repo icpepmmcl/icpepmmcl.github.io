@@ -1,4 +1,5 @@
 import { withSupabase } from "npm:@supabase/server@1";
+import { imageBucket, mergePost, saveImages } from "./images.ts";
 import { getStartDate, normalizePosts, readCachedPosts } from "./posts.ts";
 import type { FacebookPost } from "./posts.ts";
 
@@ -17,7 +18,10 @@ export default {
     try {
       const { action } = await request.json();
 
-      if (action !== "trigger" && action !== "poll") {
+      // "trigger_full" collects every post since the cutoff, not only recent ones.
+      const isTrigger = action === "trigger" || action === "trigger_full";
+
+      if (!isTrigger && action !== "poll") {
         return new Response("Invalid action", { status: 400 });
       }
 
@@ -39,7 +43,7 @@ export default {
 
       if (stateError) throw stateError;
 
-      if (action === "trigger") {
+      if (isTrigger) {
         const staleBefore = new Date(Date.now() - staleAfterMs).toISOString();
 
         const { data: claim, error: claimError } = await supabaseAdmin
@@ -70,7 +74,9 @@ export default {
 
           if (readError) throw readError;
 
-          const startDate = getStartDate(readCachedPosts(feed.posts));
+          const startDate = getStartDate(
+            action === "trigger_full" ? [] : readCachedPosts(feed.posts),
+          );
 
           const url = new URL(
             "https://api.brightdata.com/datasets/v3/trigger",
@@ -233,12 +239,17 @@ export default {
       );
 
       for (const post of newPosts) {
-        merged.set(post.id, post);
+        merged.set(post.id, mergePost(merged.get(post.id), post));
       }
 
-      const posts = [...merged.values()]
+      const latestPosts = [...merged.values()]
         .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
         .slice(0, 24);
+
+      const posts = await saveImages(
+        latestPosts,
+        supabaseAdmin.storage.from(imageBucket),
+      );
 
       const { error: feedError } = await supabaseAdmin
         .from("facebook_feed")

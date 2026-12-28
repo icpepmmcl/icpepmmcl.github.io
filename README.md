@@ -64,6 +64,9 @@ The `sync-facebook-posts` Edge Function fetches posts through Bright Data and
 saves the newest 24 in the `facebook_feed` table. Scheduled jobs call it with
 `trigger` to start a sync and `poll` to save the result. The Supabase GitHub
 integration deploys the migrations and the function on pushes to `main`.
+Post images are copied to the public `facebook-images` storage bucket, because
+Facebook image links expire. To collect older posts again, follow the steps in
+`supabase/full_sync.sql`.
 To change the database, add a new migration file; do not edit an applied one.
 
 GitHub Actions tests and builds the site on pushes to `main` and deploys it to
@@ -110,7 +113,7 @@ Edit `src/gallery.ts` to change the purpose statements and
 
 - The Facebook feed needs its Supabase backend and Vite settings. Check the
   browser console if the feed is unavailable.
-- Facebook may block an embedded post or its image.
+- Posts without a working image show their caption on a plain card.
 - The hero uses a WebM gradient video and a black loading background.
 - The legacy fetch script writes `public/posts.json`; the current feed does not
   read that file.
