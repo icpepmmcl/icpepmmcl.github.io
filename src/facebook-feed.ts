@@ -109,22 +109,6 @@ export class FacebookFeed {
       `${post.caption.slice(0, 120) || "View post"} on Facebook (opens in a new tab)`,
     );
 
-    const addEmbed = (): void => {
-      const iframe = document.createElement("iframe");
-      const embedUrl = new URL("https://www.facebook.com/plugins/post.php");
-      card.classList.add("facebook-card--embed-loading");
-      iframe.addEventListener("load", () => {
-        card.classList.remove("facebook-card--embed-loading");
-      }, { once: true });
-      embedUrl.searchParams.set("href", post.url);
-      embedUrl.searchParams.set("show_text", "false");
-      iframe.src = embedUrl.toString();
-      iframe.title = "Facebook post preview";
-      iframe.loading = "lazy";
-      iframe.tabIndex = -1;
-      card.prepend(iframe);
-    };
-
     if (post.imageUrl) {
       const image = document.createElement("img");
       image.src = post.imageUrl;
@@ -133,11 +117,11 @@ export class FacebookFeed {
       image.decoding = "async";
       image.addEventListener("error", () => {
         image.remove();
-        addEmbed();
+        card.classList.add("facebook-card--no-image");
       }, { once: true });
       card.append(image);
     } else {
-      addEmbed();
+      card.classList.add("facebook-card--no-image");
     }
 
     const overlay = document.createElement("span");

@@ -384,29 +384,12 @@ main {
   grid-row: span 2;
 }
 
-.facebook-card img,
-.facebook-card iframe {
+.facebook-card img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   border: 0;
-}
-
-.facebook-card iframe {
-  pointer-events: none;
-}
-
-.facebook-card--embed-loading {
-  background: #000;
-}
-
-.facebook-card--embed-loading iframe {
-  visibility: hidden;
-}
-
-.facebook-card--embed-loading .facebook-card__overlay {
-  background: none;
 }
 
 .facebook-card img {
@@ -456,6 +439,11 @@ main {
 
 .facebook-card:hover .facebook-card__overlay,
 .facebook-card:focus-visible .facebook-card__overlay {
+  opacity: 1;
+}
+
+.facebook-card--no-image .facebook-card__overlay {
+  background: none;
   opacity: 1;
 }
 
