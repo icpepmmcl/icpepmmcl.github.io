@@ -34,8 +34,12 @@ The site runs without feed settings, but Facebook posts will be unavailable.
 
 - **Facebook feed:** Set `VITE_SUPABASE_URL` and
   `VITE_SUPABASE_PUBLISHABLE_KEY` in an untracked `.env.local` file.
-  The feed requires a compatible Supabase backend. The backend is not in this
-  repository.
+  The backend that fills the feed is in `supabase/`.
+- **Supabase backend:** Connect this repository in the Supabase GitHub
+  integration with `.` as the working directory, `main` as the production
+  branch, and **Deploy to production** on. Add `BRIGHT_DATA_API_KEY` as an
+  Edge Function secret. Then follow the steps in `supabase/schedule.sql` once
+  to turn on the daily sync.
 - **GitHub Pages:** Enable Pages and allow GitHub Actions to deploy. Set
   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as repository
   Actions variables to enable the feed in the built site.
@@ -56,8 +60,12 @@ browser reads post data from Supabase and links cards to Facebook posts.
 The feed loads as visitors approach it. Social link previews use
 `public/logo.jpg`; update it if the organization's logo changes.
 
-**Planned:** The external feed backend must be configured and deployed before
-the post cards can show live data. It is not deployed by this repository.
+The `sync-facebook-posts` Edge Function fetches posts through Bright Data and
+saves the newest 24 in the `facebook_feed` table. Scheduled jobs call it with
+`trigger` to start a sync and `poll` to save the result. The Supabase GitHub
+integration deploys the migrations and the function on pushes to `main`.
+To change the database, add a new migration file; do not edit an applied one.
+
 GitHub Actions tests and builds the site on pushes to `main` and deploys it to
 GitHub Pages. It can also be started manually.
 
@@ -69,6 +77,7 @@ GitHub Pages. It can also be started manually.
 - `scripts/` — photo converter and legacy Facebook fetch script.
 - `test/` — gallery utility tests.
 - `public/` — files copied into the built site.
+- `supabase/` — feed database migrations, Edge Function, and sync schedule.
 - `.github/workflows/deploy.yaml` — GitHub Pages workflow.
 
 ## Common tasks
@@ -99,7 +108,7 @@ Edit `src/gallery.ts` to change the purpose statements and
 
 ## Known limits and common problems
 
-- The Facebook feed needs its external backend and Vite settings. Check the
+- The Facebook feed needs its Supabase backend and Vite settings. Check the
   browser console if the feed is unavailable.
 - Facebook may block an embedded post or its image.
 - The hero uses a WebM gradient video and a black loading background.

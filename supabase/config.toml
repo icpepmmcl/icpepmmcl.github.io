@@ -1,0 +1,8 @@
+# Local project name. This is not the hosted project reference.
+project_id = "icpep-mmcl"
+
+# The GitHub integration only deploys functions that are declared here.
+[functions.sync-facebook-posts]
+enabled = true
+# The function checks the secret key in the `apikey` header itself.
+verify_jwt = false
