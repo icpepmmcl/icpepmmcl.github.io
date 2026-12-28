@@ -113,7 +113,8 @@ Edit `src/gallery.ts` to change the purpose statements and
 
 - The Facebook feed needs its Supabase backend and Vite settings. Check the
   browser console if the feed is unavailable.
-- Posts without a working image show their caption on a plain card.
+- Posts without a working image show their caption over the
+  hero gradient video.
 - The hero uses a WebM gradient video and a black loading background.
 - The legacy fetch script writes `public/posts.json`; the current feed does not
   read that file.

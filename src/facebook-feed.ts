@@ -1,3 +1,4 @@
+import gradientUrl from "./assets/gradient.webm";
 import { FACEBOOK_URL } from "./shared-ui";
 
 interface FacebookPost {
@@ -28,10 +29,19 @@ function isFacebookPost(value: unknown): value is FacebookPost {
 
 export class FacebookFeed {
   private observer: IntersectionObserver | null = null;
+  private readonly reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private readonly gradients = new Map<HTMLVideoElement, boolean>();
+  private readonly gradientObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      this.gradients.set(entry.target as HTMLVideoElement, entry.isIntersecting);
+    }
+    this.updateGradients();
+  });
 
   constructor(private readonly root: HTMLElement) {}
 
   render(): void {
+    this.reducedMotion.addEventListener("change", this.updateGradients);
     this.root.innerHTML = `
       <section class="facebook-section" aria-label="Recent Facebook posts">
         <div class="facebook-collage" aria-live="polite">
@@ -64,6 +74,44 @@ export class FacebookFeed {
   destroy(): void {
     this.observer?.disconnect();
     this.observer = null;
+    this.reducedMotion.removeEventListener("change", this.updateGradients);
+    this.gradientObserver.disconnect();
+    this.gradients.forEach((_, video) => video.pause());
+    this.gradients.clear();
+  }
+
+  // Play a gradient only while its card is on screen.
+  private readonly updateGradients = (): void => {
+    this.gradients.forEach((visible, video) => {
+      if (!visible || this.reducedMotion.matches) {
+        video.pause();
+        return;
+      }
+      void video.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        console.error("Unable to play a Facebook card gradient:", error);
+      });
+    });
+  };
+
+  private addGradient(card: HTMLElement): void {
+    card.classList.add("facebook-card--no-image");
+    const video = document.createElement("video");
+    video.src = gradientUrl;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.tabIndex = -1;
+    video.setAttribute("aria-hidden", "true");
+    video.addEventListener("error", () => {
+      this.gradientObserver.unobserve(video);
+      this.gradients.delete(video);
+      video.remove();
+    }, { once: true });
+    card.prepend(video);
+    this.gradients.set(video, false);
+    this.gradientObserver.observe(video);
   }
 
   private async loadPosts(collage: HTMLElement): Promise<void> {
@@ -117,11 +165,11 @@ export class FacebookFeed {
       image.decoding = "async";
       image.addEventListener("error", () => {
         image.remove();
-        card.classList.add("facebook-card--no-image");
+        this.addGradient(card);
       }, { once: true });
       card.append(image);
     } else {
-      card.classList.add("facebook-card--no-image");
+      this.addGradient(card);
     }
 
     const overlay = document.createElement("span");
